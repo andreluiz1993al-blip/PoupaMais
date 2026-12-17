@@ -1,1 +1,323 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PoupaMais - Controle Financeiro</title>
+  <meta name="theme-color" content="#0D3B56" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Ícones Lucide e Chart.js via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Cabeçalho -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-icon">
+          <i data-lucide="piggy-bank"></i>
+        </div>
+        <div>
+          <h1 class="app-title">PoupaMais</h1>
+          <p class="user-greeting" id="headerGreeting">Olá, Visitante</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="btnTogglePrivacy" title="Ocultar/Mostrar valores">
+          <i data-lucide="eye"></i>
+        </button>
+        <button class="avatar-btn" id="btnOpenProfile" title="Perfil e Cadastro">
+          <span id="avatarInitial">V</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal (Abas) -->
+    <main class="app-content">
+      <!-- ABA 1: INÍCIO -->
+      <section id="tab-home" class="tab-pane active">
+        <div class="balance-card">
+          <span class="balance-label">Saldo Guardado Total</span>
+          <h2 class="balance-value privacy-target" id="totalBalance">R$ 0,00</h2>
+          <p class="balance-yield">
+            <i data-lucide="trending-up" class="inline-icon"></i>
+            Rendimento de <span id="monthYield" class="privacy-target">+R$ 0,00</span> este mês
+          </p>
+          <button class="btn-deposit-main" onclick="switchTab('deposit')">
+            <span><i data-lucide="circle-dollar-sign" class="inline-icon"></i> Depositar / Guardar</span>
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="quick-actions">
+          <button class="qa-btn qa-teal" onclick="openQuickModal('pix')">
+            <i data-lucide="qr-code"></i> Pix / Transf.
+          </button>
+          <button class="qa-btn qa-orange" onclick="openQuickModal('expense')">
+            <i data-lucide="arrow-down-circle"></i> Novo Gasto
+          </button>
+          <button class="qa-btn qa-purple" onclick="switchTab('goals')">
+            <i data-lucide="target"></i> Metas
+          </button>
+        </div>
+
+        <div class="section-header">
+          <h3>Minhas Metas de Economia</h3>
+          <button class="link-btn" onclick="switchTab('goals')">Ver todas</button>
+        </div>
+        <div class="goals-carousel" id="homeGoalsList">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <div class="card spending-summary-card">
+          <div class="section-header">
+            <h3>Controle de Gastos - Este Mês</h3>
+          </div>
+          <div class="mini-chart-row">
+            <div class="mini-chart-box">
+              <canvas id="homeDonutChart"></canvas>
+            </div>
+            <div class="mini-chart-info">
+              <div class="info-row">
+                <span>Gasto Atual:</span>
+                <strong id="homeSpentValue" class="privacy-target">R$ 0,00</strong>
+              </div>
+              <div class="info-row">
+                <span>Orçamento:</span>
+                <strong id="homeBudgetValue" class="privacy-target">R$ 0,00</strong>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="homeBudgetBar"></div>
+              </div>
+              <small id="homeBudgetStatus" class="status-text">Dentro do orçamento</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: EXTRATO -->
+      <section id="tab-statement" class="tab-pane">
+        <div class="section-header">
+          <h3>Extrato & Rendimentos</h3>
+          <button class="icon-btn-dark" id="btnExportCSV" title="Exportar CSV">
+            <i data-lucide="download"></i>
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <select id="filterType" class="form-control">
+            <option value="all">Todas as movimentações</option>
+            <option value="deposit">Apenas Depósitos</option>
+            <option value="expense">Apenas Gastos</option>
+          </select>
+        </div>
+
+        <div class="summary-pair">
+          <div class="mini-stat-card">
+            <span class="stat-label">Depósitos</span>
+            <strong class="stat-value text-green privacy-target" id="statDeposits">+R$ 0,00</strong>
+          </div>
+          <div class="mini-stat-card">
+            <span class="stat-label">Gastos / Resgates</span>
+            <strong class="stat-value text-red privacy-target" id="statExpenses">-R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="card auto-save-banner">
+          <div>
+            <strong>Rendimento Poupança</strong>
+            <p>+102% do CDI • Automático</p>
+          </div>
+          <span class="badge-active">Ativo</span>
+        </div>
+
+        <div class="transactions-list" id="statementList">
+          <!-- Renderizado via JS -->
+        </div>
+      </section>
+
+      <!-- ABA 3: DEPOSITAR / NOVO LANÇAMENTO -->
+      <section id="tab-deposit" class="tab-pane">
+        <div class="section-header">
+          <h3>Novo Lançamento</h3>
+        </div>
+
+        <div class="card">
+          <div class="type-toggle">
+            <button type="button" class="toggle-opt active" data-type="deposit" id="optDeposit">
+              Depositar / Guardar
+            </button>
+            <button type="button" class="toggle-opt" data-type="expense" id="optExpense">
+              Registrar Gasto
+            </button>
+          </div>
+
+          <form id="transactionForm">
+            <input type="hidden" id="txType" value="deposit" />
+
+            <div class="form-group">
+              <label for="txAmount">Valor (R$)</label>
+              <input type="number" step="0.01" min="0.01" id="txAmount" class="form-control input-lg" placeholder="0,00" required />
+            </div>
+
+            <div class="form-group">
+              <label for="txTitle">Descrição / Nome do gasto ou depósito</label>
+              <input type="text" id="txTitle" class="form-control" placeholder="Ex: Depósito via Pix, Supermercado..." required />
+            </div>
+
+            <div class="form-group">
+              <label for="txCategory">Categoria</label>
+              <select id="txCategory" class="form-control">
+                <option value="Depósito">Depósito / Economia</option>
+                <option value="Moradia">Moradia</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="txDate">Data</label>
+              <input type="date" id="txDate" class="form-control" required />
+            </div>
+
+            <button type="submit" class="btn-primary full-width">
+              Salvar Lançamento
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 4: METAS -->
+      <section id="tab-goals" class="tab-pane">
+        <div class="section-header">
+          <h3>Minhas Metas</h3>
+          <button class="btn-sm-primary" id="btnAddGoal">+ Nova Meta</button>
+        </div>
+
+        <div id="goalsFullList" class="goals-vertical-list">
+          <!-- Renderizado via JS -->
+        </div>
+      </section>
+
+      <!-- ABA 5: ANÁLISE -->
+      <section id="tab-analytics" class="tab-pane">
+        <div class="section-header">
+          <h3>Controle Mensal</h3>
+        </div>
+
+        <div class="card">
+          <div class="analytics-chart-box">
+            <canvas id="analyticsDonutChart"></canvas>
+          </div>
+          <div class="expense-highlight">
+            <div>
+              <span>Total de Despesas</span>
+              <strong id="analyticsTotalExpenses" class="privacy-target">R$ 0,00</strong>
+            </div>
+            <span class="budget-pill" id="analyticsBudgetPill">Dentro do orçamento</span>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>Categorias Rápidas</h3>
+        </div>
+        <div class="categories-grid" id="categoriesGrid">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <div class="card tip-card">
+          <i data-lucide="lightbulb" class="tip-icon"></i>
+          <div>
+            <strong>Dica de Economia</strong>
+            <p id="savingTipText">Continue registrando seus gastos diariamente para acompanhar seu orçamento.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra de Navegação Inferior Fixa -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <i data-lucide="home"></i>
+        <span>Início</span>
+      </button>
+      <button class="nav-item" data-tab="statement" onclick="switchTab('statement')">
+        <i data-lucide="file-text"></i>
+        <span>Extrato</span>
+      </button>
+      <button class="nav-item nav-center" data-tab="deposit" onclick="switchTab('deposit')">
+        <i data-lucide="circle-dollar-sign"></i>
+        <span>Depositar</span>
+      </button>
+      <button class="nav-item" data-tab="goals" onclick="switchTab('goals')">
+        <i data-lucide="target"></i>
+        <span>Metas</span>
+      </button>
+      <button class="nav-item" data-tab="analytics" onclick="switchTab('analytics')">
+        <i data-lucide="bar-chart-3"></i>
+        <span>Análise</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: CADASTRO / PERFIL DO USUÁRIO -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal-box">
+      <h3 id="profileModalTitle">Bem-vindo ao PoupaMais</h3>
+      <p class="modal-desc">Configure seu nome e orçamento mensal para começar.</p>
+      <form id="profileForm">
+        <div class="form-group">
+          <label for="userNameInput">Seu Nome</label>
+          <input type="text" id="userNameInput" class="form-control" placeholder="Ex: André Luiz" required />
+        </div>
+        <div class="form-group">
+          <label for="userBudgetInput">Orçamento Mensal de Gastos (R$)</label>
+          <input type="number" step="0.01" min="1" id="userBudgetInput" class="form-control" placeholder="3500.00" required />
+        </div>
+        <div class="form-group" id="seedDataOption">
+          <label class="checkbox-label">
+            <input type="checkbox" id="useDemoData" checked />
+            Iniciar com dados de exemplo
+          </label>
+        </div>
+        <button type="submit" class="btn-primary full-width">Salvar e Entrar</button>
+        <button type="button" class="btn-danger-outline full-width" id="btnResetApp" style="margin-top: 8px;">
+          Zerar todos os dados
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA META -->
+  <div class="modal-overlay" id="goalModal">
+    <div class="modal-box">
+      <h3>Criar Nova Meta</h3>
+      <form id="goalForm">
+        <div class="form-group">
+          <label for="goalName">Nome da Meta</label>
+          <input type="text" id="goalName" class="form-control" placeholder="Ex: Carro Novo, Viagem..." required />
+        </div>
+        <div class="form-group">
+          <label for="goalTarget">Valor Alvo (R$)</label>
+          <input type="number" step="0.01" min="1" id="goalTarget" class="form-control" placeholder="5000.00" required />
+        </div>
+        <div class="form-group">
+          <label for="goalCurrent">Valor Já Guardado (R$)</label>
+          <input type="number" step="0.01" min="0" id="goalCurrent" class="form-control" value="0" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('goalModal')">Cancelar</button>
+          <button type="submit" class="btn-primary">Criar Meta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
