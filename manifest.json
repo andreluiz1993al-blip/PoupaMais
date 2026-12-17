@@ -1,0 +1,19 @@
+{
+  "name": "PoupaMais - Controle Financeiro",
+  "short_name": "PoupaMais",
+  "description": "Aplicativo de controle financeiro pessoal, metas, extrato e economia.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D3B56",
+  "theme_color": "#0D3B56",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2454/2454282.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
